@@ -179,6 +179,7 @@ def info_git(depot):
 
 
 def main():
+    sys.stdout.reconfigure(line_buffering=True)   # journal lisible en direct, même avec nohup
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dvwa", type=pathlib.Path, default=ICI / "DVWA")
     ap.add_argument("--regles", type=pathlib.Path, default=ICI / "semgrep-rules" / "php")
