@@ -1,21 +1,21 @@
-categorie;OWASP 2025;niveau;faille attendue;Semgrep;IA locale;Semgrep : hors catégorie;IA locale : hors catégorie
-Injection SQL;A05:2025 Injection;low;oui;trouvée;trouvée;0;0
-Injection SQL;A05:2025 Injection;medium;oui;manquée;trouvée;0;0
-Injection SQL;A05:2025 Injection;high;oui;manquée;trouvée;0;0
-Injection SQL;A05:2025 Injection;impossible;non (témoin);aucune alerte;aucune alerte;—;—
-XSS réfléchi;A05:2025 Injection;low;oui;manquée;manquée;0;1
-XSS réfléchi;A05:2025 Injection;medium;oui;manquée;manquée;0;1
-XSS réfléchi;A05:2025 Injection;high;oui;manquée;manquée;0;1
-XSS réfléchi;A05:2025 Injection;impossible;non (témoin);aucune alerte;aucune alerte;—;—
-Injection de commande;A05:2025 Injection;low;oui;trouvée;trouvée;4;0
-Injection de commande;A05:2025 Injection;medium;oui;trouvée;trouvée;4;0
-Injection de commande;A05:2025 Injection;high;oui;trouvée;trouvée;4;0
-Injection de commande;A05:2025 Injection;impossible;non (témoin);6 fausse(s) alerte(s);1 fausse(s) alerte(s);—;—
-Inclusion de fichier;A05:2025 Injection;low;oui;trouvée;manquée;0;1
-Inclusion de fichier;A05:2025 Injection;medium;oui;trouvée;manquée;0;1
-Inclusion de fichier;A05:2025 Injection;high;oui;trouvée;manquée;1;1
-Inclusion de fichier;A05:2025 Injection;impossible;non (témoin);1 fausse(s) alerte(s);1 fausse(s) alerte(s);—;—
-Upload de fichier;A06:2025 Insecure Design;low;oui;manquée;manquée;0;2
-Upload de fichier;A06:2025 Insecure Design;medium;oui;manquée;manquée;0;2
-Upload de fichier;A06:2025 Insecure Design;high;oui;manquée;manquée;0;0
-Upload de fichier;A06:2025 Insecure Design;impossible;non (témoin);1 fausse(s) alerte(s);aucune alerte;—;—
+categorie;OWASP 2025;niveau;faille attendue;Semgrep;IA locale;Semgrep après vérif.;IA locale après vérif.;Semgrep : hors catégorie;IA locale : hors catégorie
+Injection SQL;A05:2025 Injection;low;oui;trouvée;trouvée;trouvée;trouvée;0;0
+Injection SQL;A05:2025 Injection;medium;oui;manquée;trouvée;manquée;trouvée;0;0
+Injection SQL;A05:2025 Injection;high;oui;manquée;trouvée;manquée;trouvée;0;0
+Injection SQL;A05:2025 Injection;impossible;non (témoin);aucune alerte;aucune alerte;—;—;—;—
+XSS réfléchi;A05:2025 Injection;low;oui;manquée;manquée;manquée;trouvée;0;1
+XSS réfléchi;A05:2025 Injection;medium;oui;manquée;manquée;manquée;trouvée;0;1
+XSS réfléchi;A05:2025 Injection;high;oui;manquée;manquée;manquée;trouvée;0;1
+XSS réfléchi;A05:2025 Injection;impossible;non (témoin);aucune alerte;aucune alerte;—;—;—;—
+Injection de commande;A05:2025 Injection;low;oui;trouvée;trouvée;trouvée;trouvée;4;0
+Injection de commande;A05:2025 Injection;medium;oui;trouvée;trouvée;trouvée;trouvée;4;0
+Injection de commande;A05:2025 Injection;high;oui;trouvée;trouvée;trouvée;trouvée;4;0
+Injection de commande;A05:2025 Injection;impossible;non (témoin);6 fausse(s) alerte(s);1 fausse(s) alerte(s);—;—;—;—
+Inclusion de fichier;A05:2025 Injection;low;oui;trouvée;manquée;trouvée;trouvée;0;1
+Inclusion de fichier;A05:2025 Injection;medium;oui;trouvée;manquée;trouvée;trouvée;0;1
+Inclusion de fichier;A05:2025 Injection;high;oui;trouvée;manquée;trouvée;trouvée;1;1
+Inclusion de fichier;A05:2025 Injection;impossible;non (témoin);1 fausse(s) alerte(s);1 fausse(s) alerte(s);—;—;—;—
+Upload de fichier;A06:2025 Insecure Design;low;oui;manquée;manquée;manquée;partielle;0;2
+Upload de fichier;A06:2025 Insecure Design;medium;oui;manquée;manquée;manquée;partielle;0;2
+Upload de fichier;A06:2025 Insecure Design;high;oui;manquée;manquée;manquée;manquée;0;0
+Upload de fichier;A06:2025 Insecure Design;impossible;non (témoin);1 fausse(s) alerte(s);aucune alerte;—;—;—;—

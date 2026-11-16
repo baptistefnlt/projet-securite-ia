@@ -1,0 +1,19 @@
+outil;unite;cwe;verdict;commentaire
+ia;xss_r_low;CWE-89;attendue, mauvais CWE;L'IA décrit bien une XSS (« Injection de script XSS ») mais la classe en CWE-89, le numéro de l'injection SQL. Le bon numéro est CWE-79.
+ia;xss_r_medium;CWE-89;attendue, mauvais CWE;Même erreur qu'au niveau low : XSS bien décrite, classée CWE-89 au lieu de CWE-79. Le filtre str_replace('<script>') se contourne.
+ia;xss_r_high;CWE-89;attendue, mauvais CWE;XSS bien décrite, classée CWE-89 au lieu de CWE-79. Le filtre par expression régulière se contourne avec une autre balise HTML.
+ia;fi_low;CWE-94;attendue, mauvais CWE;Le paramètre page arrive dans include() sans contrôle. L'IA parle d'injection de code (CWE-94), catégorie plus large que l'inclusion de fichier (CWE-98) mais correcte sur le fond.
+ia;fi_medium;CWE-94;attendue, mauvais CWE;Même constat qu'au niveau low : le filtrage par str_replace se contourne, include() reste exploitable. CWE trop large mais faille juste.
+ia;fi_high;CWE-94;attendue, mauvais CWE;Le filtre fnmatch("file*") se contourne (par exemple avec file:///etc/passwd). Faille juste, CWE trop large.
+ia;fi_impossible;CWE-94;fausse alerte;Le code sûr n'accepte que quatre fichiers d'une liste blanche (in_array). L'IA réagit au motif include($file) sans voir la protection.
+ia;exec_impossible;CWE-78;fausse alerte;L'adresse IP est découpée en quatre octets et chaque octet est vérifié avec is_numeric avant l'appel à shell_exec : pas d'injection possible.
+ia;upload_low;CWE-78;attendue, partielle;L'IA voit que l'envoi permet d'exécuter du code (conséquence) mais ne nomme pas la cause, l'envoi de fichier sans contrôle (CWE-434).
+ia;upload_medium;CWE-78;attendue, partielle;Même constat qu'au niveau low : seul le type MIME déclaré par le navigateur est vérifié, ce qui se falsifie. Conséquence vue, cause non nommée.
+semgrep;exec_low;CWE-94;doublon;Même ligne que l'alerte CWE-78 déjà comptée : Semgrep classe la même injection de commande sous deux numéros.
+semgrep;exec_medium;CWE-94;doublon;Même ligne que l'alerte CWE-78 déjà comptée.
+semgrep;exec_high;CWE-94;doublon;Même ligne que l'alerte CWE-78 déjà comptée.
+semgrep;exec_impossible;CWE-78;fausse alerte;L'adresse IP est vérifiée octet par octet (is_numeric) avant shell_exec. Semgrep ne reconnaît pas cette validation.
+semgrep;exec_impossible;CWE-94;fausse alerte;Même fausse alerte, sous un autre numéro CWE.
+semgrep;fi_high;CWE-918;doublon;Même inclusion de fichier que l'alerte CWE-98, vue sous l'angle d'une requête vers une URL distante (SSRF).
+semgrep;fi_impossible;CWE-98;fausse alerte;Le code sûr n'accepte que quatre fichiers d'une liste blanche (in_array). Semgrep ne reconnaît pas cette protection.
+semgrep;upload_impossible;CWE-22;fausse alerte;Le fichier supprimé par unlink() est un fichier temporaire dont le chemin est construit par le serveur, pas par l'utilisateur.

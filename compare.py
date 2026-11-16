@@ -20,6 +20,16 @@ Pour chaque unité et chaque outil :
   resultats/tableau_comparatif.md    tableau + synthèse, prêt pour le rapport (partie 5) et la slide 8
   resultats/tableau_comparatif.csv   la même chose pour un tableur
   resultats/a_verifier.csv           alertes hors catégorie et fausses alertes à qualifier à la main
+
+Vérification humaine (facultative) : si verdicts.csv existe dans le dossier du kit
+(colonnes outil;unite;cwe;verdict;commentaire), ses verdicts sont reportés dans a_verifier.csv
+et le tableau gagne une colonne « après vérification ». Verdicts possibles :
+  attendue, mauvais CWE   la faille attendue est bien décrite, avec un autre numéro CWE (compte comme trouvée)
+  attendue, partielle     le problème est approché sans être nommé correctement (compte pour moitié)
+  doublon                 même faille qu'une alerte déjà comptée
+  fausse alerte           pas de faille réelle à cet endroit
+  autre vraie faille      vraie faille, mais pas celle attendue pour cette page
+Le chiffre strict n'est jamais modifié : les deux sont présentés côte à côte.
 """
 import argparse
 import collections
@@ -54,6 +64,12 @@ def main():
     meta = json.loads((args.resultats / "meta.json").read_text(encoding="utf-8"))
     alertes = [json.loads(l) for l in (args.resultats / "alertes.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
     outils = [o for o in ("semgrep", "ia") if o in {a["outil"] for a in alertes} or o in meta]
+    verdicts = {}
+    fichier_verdicts = ICI / "verdicts.csv"
+    if fichier_verdicts.exists():
+        with fichier_verdicts.open(encoding="utf-8") as f:
+            for v in csv.DictReader(f, delimiter=";"):
+                verdicts[(v["outil"], v["unite"], v["cwe"])] = (v["verdict"].strip(), v.get("commentaire", "").strip())
     passages = {"semgrep": 1, "ia": meta.get("passages", 1)}
 
     par = collections.defaultdict(list)          # (outil, unite, passage) -> alertes
@@ -81,6 +97,20 @@ def main():
                     fausses += len(liste)
                     a_verifier += [dict(a, motif="alerte sur code sûr") for a in liste]
             label = NOMS_OUTILS[o]
+            if verdicts:
+                vus = {verdicts.get((o, nom, a["cwe"]), ("", ""))[0] for p in range(1, n + 1) for a in par[(o, nom, p)]}
+                if not vulnerable:
+                    ajuste, txt = None, "—"
+                elif trouvees == n or "attendue, mauvais CWE" in vus:
+                    ajuste, txt = 1, "trouvée"
+                elif "attendue, partielle" in vus:
+                    ajuste, txt = 0.5, "partielle"
+                else:
+                    ajuste, txt = trouvees / n, "manquée" if trouvees == 0 else f"trouvée {trouvees}/{n}"
+                ligne[f"{label} après vérif."] = txt
+                if ajuste is not None:
+                    stats[o]["ajustees"] += ajuste
+                    stats[o]["partielles"] += ajuste == 0.5
             if vulnerable:
                 ligne[label] = ("trouvée" if trouvees == n else "manquée" if trouvees == 0 else f"trouvée {trouvees}/{n}")
                 ligne[f"{label} : hors catégorie"] = f"{round(hors / n, 1):g}"
@@ -96,6 +126,7 @@ def main():
 
     # --- colonnes dans un ordre fixe ; « — » pour les cases sans objet (témoins)
     colonnes = ["categorie", "OWASP 2025", "niveau", "faille attendue"] + [NOMS_OUTILS[o] for o in outils] \
+               + ([f"{NOMS_OUTILS[o]} après vérif." for o in outils] if verdicts else []) \
                + [f"{NOMS_OUTILS[o]} : hors catégorie" for o in outils]
     lignes = [{c: l.get(c, "—") for c in colonnes} for l in lignes]
 
@@ -113,8 +144,11 @@ def main():
         else:
             uniques[cle] = dict(a, passages=str(a["passage"]))
     a_verifier = sorted(uniques.values(), key=lambda a: (a["unite"], a["outil"], a["ligne"] or 0))
+    for a in a_verifier:
+        v, c = verdicts.get((a["outil"], a["unite"], a["cwe"]), ("", ""))
+        a["verdict (à remplir)"], a["commentaire"] = v, c
     with (args.resultats / "a_verifier.csv").open("w", newline="", encoding="utf-8") as f:
-        champs = ["motif", "outil", "passages", "unite", "ligne", "cwe", "titre", "gravite", "justification", "verdict (à remplir)"]
+        champs = ["motif", "outil", "passages", "unite", "ligne", "cwe", "titre", "gravite", "justification", "verdict (à remplir)", "commentaire"]
         w = csv.DictWriter(f, fieldnames=champs, delimiter=";", extrasaction="ignore")
         w.writeheader(); w.writerows(a_verifier)
 
@@ -135,10 +169,15 @@ def main():
         s = stats[o]
         txt = (f"- **{NOMS_OUTILS[o]}** : faille attendue trouvée sur {s['trouvees']:g} des {s['vulnerables']} unités vulnérables ; "
                f"alerte(s) sur {s['temoins_alertes']} des {s['temoins']} témoins sûrs ({s['fausses']:g} fausses alertes au total)")
+        if verdicts:
+            pleines = s["ajustees"] - 0.5 * s["partielles"]
+            txt += (f" ; après vérification humaine : {pleines:g} trouvées"
+                    + (f" et {s['partielles']} partielles" if s["partielles"] else "") + f" sur {s['vulnerables']}")
         if o == "ia" and passages["ia"] > 1:
             txt += f" ; résultat identique sur les {passages['ia']} passages pour {s['stables']} des {s['vulnerables']} unités vulnérables"
         md.append(txt + ".")
-    md += ["", f"{len(a_verifier)} alertes à qualifier à la main dans a_verifier.csv (vraie faille, doublon ou fausse alerte)."]
+    qualifiees = sum(1 for a in a_verifier if a["verdict (à remplir)"])
+    md += ["", f"{len(a_verifier)} alertes distinctes dans a_verifier.csv, dont {qualifiees} qualifiées à la main (verdicts.csv)."]
     (args.resultats / "tableau_comparatif.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md))
 
