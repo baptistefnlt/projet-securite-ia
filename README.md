@@ -12,7 +12,8 @@ Le même code DVWA passe par Semgrep et par un modèle local (Ollama), puis on c
 | `install.sh` | Installe et configure tout le lab : Docker, DVWA isolé en local, Semgrep et ses règles, Ollama et le modèle, puis teste | Baptiste | Machine du lab : VM Ubuntu/Debian sur le PC le plus puissant | Lun 16 au soir ; rejoué jeu 19 sur une VM vierge en filmant avec OBS |
 | `consigne.txt` | Consigne donnée au modèle, identique pour chaque fichier | Baptiste et Mouad la figent ensemble, puis on n'y touche plus | Lue par `analyse.py` | Figée mar 17 (20 min) |
 | `analyse.py` | Prépare les 20 unités de code, lance Semgrep et le modèle, enregistre tout | Baptiste | Machine du lab | Mar 17 au soir (tourne la nuit) ; Mouad le relance une fois avant la soutenance |
-| `compare.py` | Construit le tableau comparatif et la liste des alertes à vérifier | Mouad | N'importe quel PC avec python3 et le dossier `resultats/` | Jeu 19 |
+| `compare.py` | Construit le tableau comparatif et la liste des alertes à vérifier, avec les verdicts humains | Baptiste le lance ; Mouad lit le résultat | N'importe quel PC avec python3 et le dossier `resultats/` | Après chaque analyse ou changement de verdict |
+| `verdicts.csv` | Verdict humain justifié pour chaque alerte à qualifier (mauvais CWE, partielle, doublon, fausse alerte…) | Pré-rempli par Baptiste, validé par Mouad | Dossier du kit, lu par `compare.py` | Relu et validé jeu 19 |
 | `README.md` | Ce mode d'emploi | Les deux | — | — |
 
 Ce que chaque élément devient dans les livrables :
@@ -23,7 +24,7 @@ Ce que chaque élément devient dans les livrables :
 | `consigne.txt` | Partie 3 « Mise en œuvre et test » (protocole) ; texte complet en annexe | Slide 6 |
 | `analyse.py` + `resultats/unites/`, `resultats/brut/` | Partie 3 (protocole) ; résultats bruts en annexe | Vidéo, étapes 2 à 4 |
 | `resultats/tableau_comparatif.md` | Partie 5 « Utilisation et résultats » (Mouad) | Slide 8, vidéo étape 6 |
-| `resultats/a_verifier.csv` | Partie 5 : vraies failles, doublons, fausses alertes | Questions |
+| `resultats/a_verifier.csv` + `verdicts.csv` | Partie 5 : chiffre strict et chiffre après vérification humaine ; annexe D | Slide 8, questions |
 | `resultats/meta.json` | Partie 3 : versions exactes, pour la reproductibilité | — |
 | DVWA dans le navigateur | Partie 5 : vérification de l'injection SQL niveau low, avec captures (Mouad) | Vidéo, étape 5 |
 
@@ -44,12 +45,12 @@ Prérequis : une VM Debian 12 ou Ubuntu 22.04+ avec 10 Go de RAM, 4 cœurs, 30 G
    ```
    Le script reprend là où il s'est arrêté si on le relance.
    Plan B : `.venv/bin/python analyse.py --niveaux low impossible --passages 1`
-4. Construire le tableau :
+4. Construire le tableau (les verdicts de `verdicts.csv` sont repris automatiquement) :
    ```bash
    .venv/bin/python compare.py
    ```
    Résultat : `resultats/tableau_comparatif.md` et `resultats/a_verifier.csv`.
-5. Qualifier à la main chaque ligne de `a_verifier.csv` (colonne « verdict ») : vraie faille, doublon ou fausse alerte.
+5. Relire chaque ligne de `a_verifier.csv` (colonnes « verdict » et « commentaire ») ; en cas de désaccord, corriger la ligne correspondante de `verdicts.csv` et relancer `compare.py`.
 6. Vérifier l'exploitabilité dans DVWA : ouvrir http://127.0.0.1:4280 (admin / password), niveau low, page « SQL Injection », saisir `1' OR '1'='1` : tous les utilisateurs s'affichent. Faire des captures.
 7. Arrêter DVWA : `sudo docker compose -f dvwa-compose.yml down`
 
