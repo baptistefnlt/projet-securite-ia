@@ -103,8 +103,18 @@ def main():
     with (args.resultats / "tableau_comparatif.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=colonnes, delimiter=";")
         w.writeheader(); w.writerows(lignes)
+    # Une ligne par alerte distincte : la même alerte répétée sur plusieurs passages n'est à juger qu'une fois
+    uniques = {}
+    for a in a_verifier:
+        cle = (a["motif"], a["outil"], a["unite"], a["ligne"], a["cwe"])
+        if cle in uniques:
+            if str(a["passage"]) not in uniques[cle]["passages"].split(","):
+                uniques[cle]["passages"] += f",{a['passage']}"
+        else:
+            uniques[cle] = dict(a, passages=str(a["passage"]))
+    a_verifier = sorted(uniques.values(), key=lambda a: (a["unite"], a["outil"], a["ligne"] or 0))
     with (args.resultats / "a_verifier.csv").open("w", newline="", encoding="utf-8") as f:
-        champs = ["motif", "outil", "passage", "unite", "ligne", "cwe", "titre", "gravite", "justification", "verdict (à remplir)"]
+        champs = ["motif", "outil", "passages", "unite", "ligne", "cwe", "titre", "gravite", "justification", "verdict (à remplir)"]
         w = csv.DictWriter(f, fieldnames=champs, delimiter=";", extrasaction="ignore")
         w.writeheader(); w.writerows(a_verifier)
 

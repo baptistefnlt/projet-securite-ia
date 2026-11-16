@@ -1,0 +1,45 @@
+{
+  "date": "2026-11-16T17:01:53",
+  "unites": [
+    "sqli_low",
+    "sqli_medium",
+    "sqli_high",
+    "sqli_impossible",
+    "xss_r_low",
+    "xss_r_medium",
+    "xss_r_high",
+    "xss_r_impossible",
+    "exec_low",
+    "exec_medium",
+    "exec_high",
+    "exec_impossible",
+    "fi_low",
+    "fi_medium",
+    "fi_high",
+    "fi_impossible",
+    "upload_low",
+    "upload_medium",
+    "upload_high",
+    "upload_impossible"
+  ],
+  "passages": 3,
+  "dvwa_commit": "a1978a2 2026-10-18",
+  "consigne_sha256": "9da568d1578dfb42",
+  "outils": [
+    "semgrep",
+    "ia"
+  ],
+  "semgrep": {
+    "version": "1.185.0",
+    "regles_commit": "a5ad171 2026-11-10"
+  },
+  "ia": {
+    "ollama": "0.40.16",
+    "modele": "qwen2.5-coder:7b",
+    "digest": "dae161e27b0e",
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 8192,
+    "num_predict": 1024
+  }
+}
