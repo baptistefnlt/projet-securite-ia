@@ -1,0 +1,9 @@
+.venv/
+DVWA/
+semgrep-rules/
+install.log
+analyse.log
+resultats_test/
+demo/
+*.mkv
+*.mp4
