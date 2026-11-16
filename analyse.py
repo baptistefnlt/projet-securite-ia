@@ -123,7 +123,7 @@ def lancer_semgrep(unites, regles, brut, semgrep_bin):
     return alertes, donnees.get("version", "?")
 
 
-def appel_ollama(url, corps, delai=1800):
+def appel_ollama(url, corps, delai=600):
     req = urllib.request.Request(url, data=json.dumps(corps).encode(), headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=delai) as rep:
         return json.loads(rep.read())
@@ -146,11 +146,19 @@ def lancer_ia(unites, consigne, modele, ollama, passages, brut, num_ctx):
                 corps = {
                     "model": modele, "system": consigne, "stream": False, "format": SCHEMA,
                     "prompt": f"Fichier : {u['unite']}.php\n\n{code_numerote}",
-                    "options": {"temperature": 0, "seed": 42, "num_ctx": num_ctx},
+                    # num_predict borne la longueur de la réponse : un petit modèle contraint
+                    # au format JSON peut sinon boucler indéfiniment (espaces, éléments répétés)
+                    "options": {"temperature": 0, "seed": 42, "num_ctx": num_ctx, "num_predict": 1024},
                 }
                 debut = time.time()
-                reponse = appel_ollama(f"{ollama}/api/generate", corps)
+                try:
+                    reponse = appel_ollama(f"{ollama}/api/generate", corps)
+                except Exception as e:                 # délai dépassé, Ollama coupé... on passe au suivant
+                    reponse = {"response": "", "_erreur": f"{type(e).__name__}: {e}"}
+                    print(f"[ia {n}/{total}] {u['unite']} passage {p} : ÉCHEC ({reponse['_erreur']}), on continue")
                 reponse["_duree_s"] = round(time.time() - debut, 1)
+                if "_erreur" in reponse:               # pas d'enregistrement : il sera retenté au prochain lancement
+                    continue
                 fichier.write_text(json.dumps(reponse, indent=2, ensure_ascii=False), encoding="utf-8")
                 tronque = reponse.get("prompt_eval_count", 0) >= num_ctx
                 print(f"[ia {n}/{total}] {u['unite']} passage {p} : {reponse['_duree_s']} s"
@@ -227,7 +235,7 @@ def main():
         if digest is None:
             sys.exit(f"Modèle {args.modele} absent : ollama pull {args.modele}")
         meta["ia"] = {"ollama": version, "modele": args.modele, "digest": digest,
-                      "temperature": 0, "seed": 42, "num_ctx": args.num_ctx}
+                      "temperature": 0, "seed": 42, "num_ctx": args.num_ctx, "num_predict": 1024}
         alertes += lancer_ia(unites, consigne, args.modele, args.ollama, args.passages, brut, args.num_ctx)
 
     # On réécrit le fichier d'alertes en gardant les résultats d'un outil non relancé
