@@ -41,6 +41,9 @@ CWE_ATTENDUS = {
 NOMS = {"sqli": "Injection SQL", "xss_r": "XSS réfléchi", "exec": "Injection de commande",
         "fi": "Inclusion de fichier", "upload": "Upload de fichier"}
 NOMS_OUTILS = {"semgrep": "Semgrep", "ia": "IA locale"}
+# Catégorie OWASP Top 10:2025 de chaque faille DVWA (https://owasp.org/Top10/2025/)
+OWASP = {"sqli": "A05:2025 Injection", "xss_r": "A05:2025 Injection", "exec": "A05:2025 Injection",
+         "fi": "A05:2025 Injection", "upload": "A06:2025 Insecure Design"}
 
 
 def main():
@@ -62,7 +65,7 @@ def main():
     for nom in meta["unites"]:
         cat, niv = nom.rsplit("_", 1)
         vulnerable = niv != "impossible"
-        ligne = {"categorie": NOMS[cat], "niveau": niv, "faille attendue": "oui" if vulnerable else "non (témoin)"}
+        ligne = {"categorie": NOMS[cat], "OWASP 2025": OWASP[cat], "niveau": niv, "faille attendue": "oui" if vulnerable else "non (témoin)"}
         for o in outils:
             n = passages[o]
             trouvees = fausses = hors = 0
@@ -92,7 +95,7 @@ def main():
         lignes.append(ligne)
 
     # --- colonnes dans un ordre fixe ; « — » pour les cases sans objet (témoins)
-    colonnes = ["categorie", "niveau", "faille attendue"] + [NOMS_OUTILS[o] for o in outils] \
+    colonnes = ["categorie", "OWASP 2025", "niveau", "faille attendue"] + [NOMS_OUTILS[o] for o in outils] \
                + [f"{NOMS_OUTILS[o]} : hors catégorie" for o in outils]
     lignes = [{c: l.get(c, "—") for c in colonnes} for l in lignes]
 
