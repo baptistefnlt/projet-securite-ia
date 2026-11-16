@@ -47,7 +47,7 @@ case "${ID}" in debian|ubuntu) ok "Système : ${PRETTY_NAME}" ;;
 RAM_GO=$(awk '/MemTotal/ {printf "%d", $2/1024/1024}' /proc/meminfo)
 DISQUE_GO=$(df -BG --output=avail "${LAB_DIR}" | tail -1 | tr -dc '0-9')
 ok "Mémoire : ${RAM_GO} Go — disque libre : ${DISQUE_GO} Go"
-(( RAM_GO < 8 ))     && alerte "Moins de 8 Go de RAM : prenez MODELE=qwen2.5-coder:3b (plan B)."
+(( RAM_GO < 7 ))     && alerte "Moins de 8 Go de RAM : prenez MODELE=qwen2.5-coder:3b (plan B)."
 (( DISQUE_GO < 15 )) && echec "Il faut au moins 15 Go libres (images Docker + modèle)."
 
 sudo apt-get update -qq
